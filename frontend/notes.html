@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Notes</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+      }
+      .page-sub {
+        font-size: 13px;
+        color: #a0a8c0;
+        margin-top: 4px;
+      }
+      .upload-zone {
+        background: #fff;
+        border: 2px dashed #6c47ff40;
+        border-radius: 14px;
+        padding: 40px;
+        text-align: center;
+        margin-bottom: 24px;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .upload-zone:hover {
+        border-color: #6c47ff;
+        background: #f5f3ff;
+      }
+      .upload-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+      }
+      .upload-title {
+        font-family: "Syne", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 6px;
+      }
+      .upload-sub {
+        font-size: 12px;
+        color: #a0a8c0;
+        margin-bottom: 16px;
+      }
+      .search-bar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .search-input {
+        flex: 1;
+        padding: 10px 16px;
+        border: 1.5px solid #eef0ff;
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: #1a1a2e;
+        background: #fff;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .search-input:focus {
+        border-color: #6c47ff;
+      }
+      .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 14px;
+      }
+      .note-card {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .note-card:hover {
+        box-shadow: 0 4px 16px rgba(108, 71, 255, 0.12);
+        border-color: #6c47ff30;
+      }
+      .note-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+      .note-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 6px;
+      }
+      .note-meta {
+        font-size: 11px;
+        color: #a0a8c0;
+        margin-bottom: 10px;
+      }
+      .note-preview {
+        font-size: 12px;
+        color: #6b7280;
+        line-height: 1.5;
+        margin-bottom: 12px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .note-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        display: none;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 16px;
+        padding: 28px;
+        width: 90%;
+        max-width: 480px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      }
+      .modal-title {
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #a0a8c0;
+      }
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+      .empty-title {
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+    <div class="app">
+      <div class="sidebar">
+        <div class="logo">
+          Campus<span>IQ</span>
+          <span class="logo-sub">Your Smart Campus</span>
+        </div>
+        <a href="dashboard.html" class="nav-item">
+          <div class="nav-dot grad-purple"></div>
+          Dashboard
+        </a>
+        <a href="studyplan.html" class="nav-item">
+          <div class="nav-dot grad-orange"></div>
+          Study Plan
+        </a>
+        <a href="chat.html" class="nav-item">
+          <div class="nav-dot grad-purple"></div>
+          AI Chat
+        </a>
+        <a href="notes.html" class="nav-item active">
+          <div class="nav-dot grad-blue"></div>
+          Notes
+        </a>
+        <div class="nav-section">Campus</div>
+        <a href="career.html" class="nav-item">
+          <div class="nav-dot grad-red"></div>
+          Career
+        </a>
+        <a href="wellbeing.html" class="nav-item">
+          <div class="nav-dot grad-pink"></div>
+          Well-being
+        </a>
+        <div class="nav-section">Account</div>
+        <a href="#" class="nav-item" onclick="logout()">
+          <div class="nav-dot" style="background: #e5e7eb"></div>
+          Logout
+        </a>
+      </div>
+
+      <div class="main">
+        <div class="accent-bar"></div>
+        <div class="page-header">
+          <div>
+            <div class="page-title">My Notes</div>
+            <div class="page-sub">
+              Upload and search your lecture notes and study materials
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="openUploadModal()">
+            + Upload Note
+          </button>
+        </div>
+
+        <div class="upload-zone" onclick="openUploadModal()">
+          <div class="upload-icon">📄</div>
+          <div class="upload-title">Drop your notes here</div>
+          <div class="upload-sub">
+            Supports PDF, TXT files or paste text directly
+          </div>
+          <button class="btn btn-outline btn-sm">Browse files</button>
+        </div>
+
+        <div class="search-bar">
+          <input
+            class="search-input"
+            id="search-input"
+            placeholder="Search your notes..."
+            oninput="searchNotes(this.value)"
+          />
+          <button
+            class="btn btn-outline btn-sm"
+            onclick="searchNotes(document.getElementById('search-input').value)"
+          >
+            Search
+          </button>
+        </div>
+
+        <div id="notes-grid" class="notes-grid">
+          <div class="loading" style="grid-column: 1/-1">
+            <div class="spinner"></div>
+            Loading your notes...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal-overlay" id="upload-modal">
+      <div class="modal">
+        <div class="modal-title">Upload Note</div>
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input
+            type="text"
+            id="note-title"
+            class="form-input"
+            placeholder="e.g. OS Unit 3 Notes"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Course (optional)</label>
+          <select id="note-course" class="form-input">
+            <option value="">Select course...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Paste note content</label>
+          <textarea
+            id="note-content"
+            class="form-input"
+            rows="5"
+            placeholder="Paste your lecture notes or study material here..."
+          ></textarea>
+        </div>
+        <div
+          id="upload-error"
+          class="alert alert-error"
+          style="display: none"
+        ></div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="uploadNote()">
+            Save Note
+          </button>
+          <button class="btn btn-outline" onclick="closeUploadModal()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+      const user_id = checkAuth();
+      let allNotes = [];
+
+      async function loadNotes() {
+        try {
+          const data = await API.getNotes(user_id);
+          allNotes = data.notes || [];
+          renderNotes(allNotes);
+        } catch (e) {
+          document.getElementById("notes-grid").innerHTML =
+            `<div style="grid-column:1/-1;text-align:center;color:#A0A8C0;padding:40px">Failed to load notes</div>`;
+        }
+      }
+
+      async function loadCourses() {
+        try {
+          const data = await API.getCourses();
+          const select = document.getElementById("note-course");
+          data.courses.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.id;
+            opt.textContent = c.name;
+            select.appendChild(opt);
+          });
+        } catch (e) {}
+      }
+
+      function renderNotes(notes) {
+        const el = document.getElementById("notes-grid");
+        if (!notes.length) {
+          el.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1">
+                        <div class="empty-icon">📝</div>
+                        <div class="empty-title">No notes yet</div>
+                        <div style="color:#A0A8C0;margin-bottom:20px;font-size:13px">
+                            Upload your first note to get started
+                        </div>
+                        <button class="btn btn-primary" onclick="openUploadModal()">Upload Note</button>
+                    </div>`;
+          return;
+        }
+        el.innerHTML = notes
+          .map(
+            (note) => `
+                <div class="note-card">
+                    <div class="note-icon">📄</div>
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-meta">
+                        ${note.courses ? note.courses.name : "General"} ·
+                        ${new Date(note.created_at).toLocaleDateString()}
+                    </div>
+                    <div class="note-preview">${note.content_text || "No preview available"}</div>
+                    <div class="note-actions">
+                        <button class="btn btn-outline btn-sm" onclick="summarizeNote('${note.id}')">
+                            Summarize
+                        </button>
+                        <button class="btn btn-sm" style="background:#FFF0EF;color:#FF3B30;border:none"
+                            onclick="deleteNote('${note.id}')">
+                            Delete
+                        </button>
+                    </div>
+                </div>`,
+          )
+          .join("");
+      }
+
+      async function searchNotes(query) {
+        if (!query.trim()) {
+          renderNotes(allNotes);
+          return;
+        }
+        try {
+          const data = await API.searchNotes(user_id, query);
+          renderNotes(data.results || []);
+        } catch (e) {
+          const filtered = allNotes.filter(
+            (n) =>
+              n.title.toLowerCase().includes(query.toLowerCase()) ||
+              (n.content_text || "")
+                .toLowerCase()
+                .includes(query.toLowerCase()),
+          );
+          renderNotes(filtered);
+        }
+      }
+
+      async function uploadNote() {
+        const title = document.getElementById("note-title").value.trim();
+        const course_id = document.getElementById("note-course").value;
+        const content_text = document
+          .getElementById("note-content")
+          .value.trim();
+        const errorEl = document.getElementById("upload-error");
+
+        if (!title || !content_text) {
+          errorEl.textContent = "Please fill in title and content";
+          errorEl.style.display = "block";
+          return;
+        }
+
+        try {
+          errorEl.style.display = "none";
+          const btn = document.querySelector(".modal .btn-primary");
+          btn.textContent = "Saving...";
+          btn.disabled = true;
+
+          const formData = new FormData();
+          formData.append("student_id", user_id);
+          formData.append("title", title);
+          formData.append("content_text", content_text);
+          if (course_id) formData.append("course_id", course_id);
+
+          await fetch(`${CONFIG.API_URL}/notes/upload`, {
+            method: "POST",
+            body: formData,
+          });
+
+          closeUploadModal();
+          document.getElementById("note-title").value = "";
+          document.getElementById("note-content").value = "";
+          await loadNotes();
+
+          btn.textContent = "Save Note";
+          btn.disabled = false;
+        } catch (e) {
+          errorEl.textContent = "Failed to upload note";
+          errorEl.style.display = "block";
+          const btn = document.querySelector(".modal .btn-primary");
+          btn.textContent = "Save Note";
+          btn.disabled = false;
+        }
+      }
+
+      async function summarizeNote(note_id) {
+        try {
+          const btn = event.target;
+          btn.textContent = "Summarizing...";
+          btn.disabled = true;
+          const data = await API.summarizeNote(note_id);
+          alert(
+            `Summary ready!\n\nSummary: ${data.summary}\n\nFlashcards: ${data.flashcards?.length || 0} created`,
+          );
+          btn.textContent = "Summarize";
+          btn.disabled = false;
+        } catch (e) {
+          alert("Failed to summarize");
+        }
+      }
+
+      async function deleteNote(note_id) {
+        if (!confirm("Delete this note?")) return;
+        try {
+          await API.deleteNote(note_id);
+          await loadNotes();
+        } catch (e) {
+          alert("Failed to delete");
+        }
+      }
+
+      function openUploadModal() {
+        document.getElementById("upload-modal").style.display = "flex";
+      }
+
+      function closeUploadModal() {
+        document.getElementById("upload-modal").style.display = "none";
+      }
+
+      loadNotes();
+      loadCourses();
+    </script>
+    <script>
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("active");
+      }
+    </script>
+  </body>
+</html>

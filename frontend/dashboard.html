@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .agent-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f5f5f5;
+      }
+      .agent-item:last-child {
+        border-bottom: none;
+      }
+      .agent-text {
+        font-size: 12px;
+        color: #374151;
+        line-height: 1.5;
+        flex: 1;
+      }
+      .agent-time {
+        font-size: 10px;
+        color: #a0a8c0;
+        margin-top: 3px;
+      }
+      .assign-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f5f5f5;
+      }
+      .assign-item:last-child {
+        border-bottom: none;
+      }
+      .assign-name {
+        flex: 1;
+        font-size: 13px;
+        font-weight: 500;
+        color: #1a1a2e;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .enrolled-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #f0edff;
+        color: #6c47ff;
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        margin-right: 6px;
+        margin-bottom: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="app">
+      <div class="sidebar">
+        <div class="logo">
+          Campus<span>IQ</span>
+          <span class="logo-sub">Your Smart Campus</span>
+        </div>
+        <a href="dashboard.html" class="nav-item active">
+          <div class="nav-dot grad-purple"></div>
+          Dashboard
+        </a>
+        <a href="assignments.html" class="nav-item">
+          <div class="nav-dot grad-green"></div>
+          Assignments
+        </a>
+        <a href="studyplan.html" class="nav-item">
+          <div class="nav-dot grad-orange"></div>
+          Study Plan
+        </a>
+        <a href="chat.html" class="nav-item">
+          <div class="nav-dot grad-purple"></div>
+          AI Chat
+        </a>
+        <a href="notes.html" class="nav-item">
+          <div class="nav-dot grad-blue"></div>
+          Notes
+        </a>
+        <div class="nav-section">Campus</div>
+        <a href="career.html" class="nav-item">
+          <div class="nav-dot grad-red"></div>
+          Career
+        </a>
+        <a href="jobs.html" class="nav-item">
+          <div class="nav-dot grad-green"></div>
+          Jobs
+        </a>
+        <a href="wellbeing.html" class="nav-item">
+          <div class="nav-dot grad-pink"></div>
+          Well-being
+        </a>
+        <div class="nav-section">Faculty</div>
+        <a href="faculty.html" class="nav-item">
+          <div class="nav-dot grad-orange"></div>
+          Faculty Portal
+        </a>
+        <div class="nav-section">Account</div>
+        <a href="#" class="nav-item" onclick="logout()">
+          <div class="nav-dot" style="background: #e5e7eb"></div>
+          Logout
+        </a>
+      </div>
+
+      <div class="main">
+        <div class="accent-bar"></div>
+
+        <div class="topbar">
+          <div>
+            <div class="greeting">
+              Good morning,
+              <span class="greeting-name" id="user-name">Student</span> 👋
+            </div>
+            <div class="topbar-sub" id="topbar-sub">
+              Loading your dashboard...
+            </div>
+          </div>
+          <div class="topbar-right">
+            <button
+              class="notif-btn"
+              onclick="window.location.href = 'notifications.html'"
+            >
+              Notifications <span class="badge" id="notif-count">0</span>
+            </button>
+            <div class="avatar" id="user-avatar">SK</div>
+          </div>
+        </div>
+
+        <div id="enrolled-strip" style="margin-bottom: 16px; display: none">
+          <div
+            style="
+              font-size: 11px;
+              font-weight: 600;
+              color: #a0a8c0;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+              margin-bottom: 8px;
+            "
+          >
+            Your enrolled subjects
+          </div>
+          <div id="enrolled-badges"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon bg-purple">📚</div>
+            <div class="stat-label">Assignments due</div>
+            <div class="stat-value text-purple" id="stat-assignments">—</div>
+            <div class="stat-sub text-purple">pending tasks</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-blue">📊</div>
+            <div class="stat-label">Attendance</div>
+            <div class="stat-value text-blue" id="stat-attendance">—</div>
+            <div class="stat-sub text-blue">overall rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-orange">💰</div>
+            <div class="stat-label">Fee status</div>
+            <div class="stat-value text-orange" id="stat-fee">—</div>
+            <div class="stat-sub text-orange" id="stat-fee-sub">
+              checking...
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-green">🎓</div>
+            <div class="stat-label">CGPA</div>
+            <div class="stat-value text-green" id="stat-gpa">—</div>
+            <div class="stat-sub text-green">current score</div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="card">
+            <div class="card-title">Upcoming deadlines</div>
+            <div id="assignments-list">
+              <div class="loading">
+                <div class="spinner"></div>
+                Loading...
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Agent activity feed</div>
+            <div id="agent-feed">
+              <div class="loading">
+                <div class="spinner"></div>
+                Loading...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Today's schedule</div>
+          <div id="schedule-list">
+            <div class="loading">
+              <div class="spinner"></div>
+              Loading...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/subjects.js"></script>
+    <script>
+      const user_id = checkAuth();
+      const user = getUser();
+
+      document.getElementById("user-name").textContent = user.name || "Student";
+      document.getElementById("user-avatar").textContent = (user.name || "ST")
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+
+      const now = new Date();
+      const hour = now.getHours();
+      const greetingText =
+        hour < 12
+          ? "Good morning"
+          : hour < 17
+            ? "Good afternoon"
+            : hour < 20
+              ? "Good evening"
+              : "Good night";
+      const greetingEmoji = hour < 12 ? "☀️" : hour < 17 ? "🌤️" : "🌙";
+
+      document.querySelector(".greeting").innerHTML =
+        `${greetingText}, <span class="greeting-name">${user.name || "Student"}</span> ${greetingEmoji}`;
+
+      const timeStr = now.toLocaleDateString("en-IN", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+      document.getElementById("topbar-sub").textContent =
+        timeStr + " · CampusIQ";
+
+      const enrolledCourses = getEnrolledCourses();
+
+      if (enrolledCourses.length > 0) {
+        document.getElementById("enrolled-strip").style.display = "block";
+        document.getElementById("enrolled-badges").innerHTML = enrolledCourses
+          .map((c) => `<span class="enrolled-badge">📘 ${c}</span>`)
+          .join("");
+      }
+
+      async function loadDashboard() {
+        try {
+          const coursesParam =
+            enrolledCourses.length > 0 ? enrolledCourses.join(",") : "";
+
+          const data = await API.getDashboard(user_id, coursesParam);
+
+          const pending = data.pending_assignments || [];
+          document.getElementById("stat-assignments").textContent =
+            pending.length;
+
+          const att = data.attendance_percentage || 0;
+          document.getElementById("stat-attendance").textContent = att + "%";
+
+          const profile = data.profile || {};
+          document.getElementById("stat-gpa").textContent = profile.gpa
+            ? profile.gpa
+            : "N/A";
+
+          const notifs = data.unread_notifications || [];
+          document.getElementById("notif-count").textContent = notifs.length;
+
+          renderAssignments(pending);
+          renderAgentFeed(data.agent_activity || []);
+        } catch (err) {
+          console.error("Dashboard error:", err);
+          document.getElementById("assignments-list").innerHTML =
+            `<div style="text-align:center;padding:20px;color:#FF3B30;font-size:12px">
+                    Failed to load. Make sure backend is running.
+                </div>`;
+        }
+
+        loadFees();
+        loadCourses();
+      }
+
+      async function loadFees() {
+        try {
+          const data = await API.getFees(user_id);
+          const pending = data.pending || [];
+          if (pending.length > 0) {
+            document.getElementById("stat-fee").textContent = "Due";
+            const nearest = pending[0];
+            const due = new Date(nearest.due_date);
+            const days = Math.ceil((due - new Date()) / (1000 * 60 * 60 * 24));
+            document.getElementById("stat-fee-sub").textContent =
+              days <= 0 ? "Overdue!" : `In ${days} days`;
+          } else {
+            document.getElementById("stat-fee").textContent = "Clear";
+            document.getElementById("stat-fee-sub").textContent =
+              "No pending fees";
+          }
+        } catch (e) {
+          document.getElementById("stat-fee").textContent = "—";
+          document.getElementById("stat-fee-sub").textContent = "unavailable";
+        }
+      }
+
+      async function loadCourses() {
+        try {
+          const data = await API.getCourses();
+          const courses = data.courses || [];
+          const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+          const today = days[new Date().getDay()];
+
+          let todayCourses = courses.filter(
+            (c) =>
+              c.schedule && c.schedule.days && c.schedule.days.includes(today),
+          );
+
+          if (enrolledCourses.length > 0) {
+            todayCourses = todayCourses.filter((c) =>
+              enrolledCourses.some(
+                (ec) =>
+                  ec
+                    .toLowerCase()
+                    .includes(c.name.toLowerCase().split(" ")[0]) ||
+                  c.name.toLowerCase().includes(ec.toLowerCase().split(" ")[0]),
+              ),
+            );
+          }
+
+          renderSchedule(todayCourses);
+        } catch (e) {
+          document.getElementById("schedule-list").innerHTML =
+            `<div style="text-align:center;padding:20px;color:#A0A8C0;font-size:13px">
+                    Could not load schedule
+                </div>`;
+        }
+      }
+
+      function renderAssignments(assignments) {
+        const el = document.getElementById("assignments-list");
+        if (!assignments.length) {
+          el.innerHTML = `
+                <div style="text-align:center;padding:24px 20px;color:#A0A8C0">
+                    <div style="font-size:28px;margin-bottom:8px">📚</div>
+                    <div style="font-size:13px;font-weight:500;color:#1A1A2E;margin-bottom:4px">No pending assignments</div>
+                    <div style="font-size:12px">You are all caught up!</div>
+                </div>`;
+          return;
+        }
+        el.innerHTML = assignments
+          .slice(0, 5)
+          .map((a) => {
+            const due = new Date(a.due_date);
+            const days = Math.ceil((due - new Date()) / (1000 * 60 * 60 * 24));
+            const color =
+              days <= 1 ? "#FF3B30" : days <= 3 ? "#FF9500" : "#34C759";
+            const label =
+              days <= 0 ? "Overdue" : days === 1 ? "Tomorrow" : `${days} days`;
+            return `
+                <div class="assign-item">
+                    <div class="dot" style="background:${color}"></div>
+                    <div class="assign-name">${a.title}</div>
+                    <div style="font-size:11px;font-weight:600;color:${color}">${label}</div>
+                </div>`;
+          })
+          .join("");
+      }
+
+      function renderAgentFeed(logs) {
+        const el = document.getElementById("agent-feed");
+        const icons = {
+          notification_agent: { icon: "N", class: "grad-purple" },
+          assignment_agent: { icon: "A", class: "grad-blue" },
+          internship_agent: { icon: "I", class: "grad-orange" },
+          wellbeing_agent: { icon: "W", class: "grad-red" },
+          summarizer_agent: { icon: "S", class: "grad-green" },
+          fee_agent: { icon: "F", class: "grad-pink" },
+        };
+        if (!logs.length) {
+          el.innerHTML = `
+                <div style="text-align:center;padding:24px 20px;color:#A0A8C0">
+                    <div style="font-size:28px;margin-bottom:8px">🤖</div>
+                    <div style="font-size:13px;font-weight:500;color:#1A1A2E;margin-bottom:4px">No agent activity yet</div>
+                    <div style="font-size:12px">Agents will show activity here</div>
+                </div>`;
+          return;
+        }
+        el.innerHTML = logs
+          .slice(0, 4)
+          .map((log) => {
+            const info = icons[log.agent_name] || {
+              icon: "A",
+              class: "grad-purple",
+            };
+            const time = new Date(log.created_at).toLocaleTimeString("en-IN", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            return `
+                <div class="agent-item">
+                    <div class="agent-icon ${info.class}">${info.icon}</div>
+                    <div>
+                        <div class="agent-text">${log.action.replace(/_/g, " ")}</div>
+                        <div class="agent-time">${time} · ${log.agent_name.replace(/_/g, " ")}</div>
+                    </div>
+                </div>`;
+          })
+          .join("");
+      }
+
+      function renderSchedule(courses) {
+        const el = document.getElementById("schedule-list");
+        if (!courses.length) {
+          el.innerHTML = `
+                <div style="text-align:center;padding:24px 20px;color:#A0A8C0">
+                    <div style="font-size:28px;margin-bottom:8px">📅</div>
+                    <div style="font-size:13px;font-weight:500;color:#1A1A2E;margin-bottom:4px">No classes today</div>
+                    <div style="font-size:12px">Enjoy your free day!</div>
+                </div>`;
+          return;
+        }
+        el.innerHTML = courses
+          .map(
+            (c) => `
+            <div class="table-row">
+                <div>
+                    <div style="font-size:13px;font-weight:500;color:#1A1A2E">${c.name}</div>
+                    <div style="font-size:11px;color:#A0A8C0;margin-top:2px">${c.code} · ${c.schedule.time}</div>
+                </div>
+                <span class="pill pill-purple">${c.schedule.time}</span>
+            </div>`,
+          )
+          .join("");
+      }
+
+      loadDashboard();
+
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("active");
+      }
+    </script>
+  </body>
+</html>

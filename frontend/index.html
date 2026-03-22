@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Login</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f8f7ff 0%, #eef0ff 100%);
+      }
+      .login-wrap {
+        width: 100%;
+        max-width: 420px;
+        padding: 16px;
+      }
+      .login-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 8px 40px rgba(108, 71, 255, 0.12);
+        border: 1px solid #eef0ff;
+      }
+      .login-logo {
+        font-family: "Syne", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 6px;
+      }
+      .login-logo span {
+        background: linear-gradient(135deg, #6c47ff, #00c2ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .login-sub {
+        text-align: center;
+        color: #a0a8c0;
+        font-size: 13px;
+        margin-bottom: 32px;
+      }
+      .tabs {
+        display: flex;
+        background: #f8f7ff;
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 24px;
+      }
+      .tab {
+        flex: 1;
+        padding: 8px;
+        text-align: center;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: #a0a8c0;
+        transition: all 0.2s;
+      }
+      .tab.active {
+        background: #fff;
+        color: #6c47ff;
+        box-shadow: 0 2px 8px rgba(108, 71, 255, 0.1);
+      }
+      .form-section {
+        display: none;
+      }
+      .form-section.active {
+        display: block;
+      }
+      .login-footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #a0a8c0;
+      }
+      .error-msg {
+        background: #fff0ef;
+        color: #ff3b30;
+        border: 1px solid #ff3b3020;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 12px;
+        margin-bottom: 14px;
+        display: none;
+      }
+      .success-msg {
+        background: #edfaf1;
+        color: #34c759;
+        border: 1px solid #34c75920;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 12px;
+        margin-bottom: 14px;
+        display: none;
+      }
+      .brand-strip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+      .brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo">Campus<span>IQ</span></div>
+        <div class="login-sub">Your Smart Campus</div>
+
+        <div class="brand-strip">
+          <div class="brand-dot" style="background: #6c47ff"></div>
+          <div class="brand-dot" style="background: #00c2ff"></div>
+          <div class="brand-dot" style="background: #34c759"></div>
+          <div class="brand-dot" style="background: #ff9500"></div>
+          <div class="brand-dot" style="background: #ff2d92"></div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('login')">Login</div>
+          <div class="tab" onclick="switchTab('signup')">Sign Up</div>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="form-section active" id="login-form">
+          <div id="login-error" class="error-msg"></div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              id="login-email"
+              class="form-input"
+              placeholder="your@email.com"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              class="form-input"
+              placeholder="••••••••"
+            />
+          </div>
+          <button
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 8px"
+            onclick="handleLogin()"
+          >
+            Login to CampusIQ
+          </button>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div class="form-section" id="signup-form">
+          <div id="signup-error" class="error-msg"></div>
+          <div id="signup-success" class="success-msg"></div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input
+              type="text"
+              id="signup-name"
+              class="form-input"
+              placeholder="Shiva Kumar"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              id="signup-email"
+              class="form-input"
+              placeholder="your@email.com"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input
+              type="password"
+              id="signup-password"
+              class="form-input"
+              placeholder="••••••••"
+            />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+            <div class="form-group">
+              <label class="form-label">Branch</label>
+              <input
+                type="text"
+                id="signup-branch"
+                class="form-input"
+                placeholder="Computer Science"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Year</label>
+              <input
+                type="number"
+                id="signup-year"
+                class="form-input"
+                placeholder="3"
+                min="1"
+                max="5"
+              />
+            </div>
+          </div>
+          <button
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 8px"
+            onclick="handleSignup()"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <div class="login-footer">CampusIQ · Your Smart Campus · v1.0</div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+      if (localStorage.getItem("user_id")) {
+        window.location.href = "dashboard.html";
+      }
+
+      function switchTab(tab) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".form-section")
+          .forEach((f) => f.classList.remove("active"));
+        if (tab === "login") {
+          document.querySelectorAll(".tab")[0].classList.add("active");
+          document.getElementById("login-form").classList.add("active");
+        } else {
+          document.querySelectorAll(".tab")[1].classList.add("active");
+          document.getElementById("signup-form").classList.add("active");
+        }
+      }
+
+      async function handleLogin() {
+        const email = document.getElementById("login-email").value;
+        const password = document.getElementById("login-password").value;
+        const errorEl = document.getElementById("login-error");
+
+        if (!email || !password) {
+          errorEl.textContent = "Please fill in all fields";
+          errorEl.style.display = "block";
+          return;
+        }
+
+        try {
+          errorEl.style.display = "none";
+          const btn = document.querySelector("#login-form .btn");
+          btn.textContent = "Logging in...";
+          btn.disabled = true;
+
+          const data = await API.login(email, password);
+          saveUser(data.user_id, data.profile.name, data.profile.email);
+
+          if (data.is_new_user && !localStorage.getItem("onboarded")) {
+            window.location.href = "onboarding.html";
+          } else {
+            window.location.href = "dashboard.html";
+          }
+        } catch (err) {
+          errorEl.textContent = err.message || "Login failed";
+          errorEl.style.display = "block";
+          const btn = document.querySelector("#login-form .btn");
+          btn.textContent = "Login to CampusIQ";
+          btn.disabled = false;
+        }
+      }
+
+      async function handleSignup() {
+        const name = document.getElementById("signup-name").value;
+        const email = document.getElementById("signup-email").value;
+        const password = document.getElementById("signup-password").value;
+        const branch = document.getElementById("signup-branch").value;
+        const year = parseInt(document.getElementById("signup-year").value);
+        const errorEl = document.getElementById("signup-error");
+        const successEl = document.getElementById("signup-success");
+
+        if (!name || !email || !password) {
+          errorEl.textContent = "Please fill in all required fields";
+          errorEl.style.display = "block";
+          return;
+        }
+
+        try {
+          errorEl.style.display = "none";
+          const btn = document.querySelector("#signup-form .btn");
+          btn.textContent = "Creating account...";
+          btn.disabled = true;
+
+          await API.signup(email, password, name, branch, year);
+          successEl.textContent = "Account created! Setting up your profile...";
+          successEl.style.display = "block";
+
+          const loginData = await API.login(email, password);
+          saveUser(
+            loginData.user_id,
+            loginData.profile.name,
+            loginData.profile.email,
+          );
+          window.location.href = "onboarding.html";
+        } catch (err) {
+          errorEl.textContent = err.message || "Signup failed";
+          errorEl.style.display = "block";
+          const btn = document.querySelector("#signup-form .btn");
+          btn.textContent = "Create Account";
+          btn.disabled = false;
+        }
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const activeForm = document.querySelector(".form-section.active").id;
+          if (activeForm === "login-form") handleLogin();
+          else handleSignup();
+        }
+      });
+    </script>
+  </body>
+</html>

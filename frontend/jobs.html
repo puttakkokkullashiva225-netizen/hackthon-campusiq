@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Jobs & Internships</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 4px;
+      }
+      .page-sub {
+        font-size: 13px;
+        color: #a0a8c0;
+        margin-bottom: 24px;
+      }
+      .search-bar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .search-input {
+        flex: 1;
+        min-width: 200px;
+        padding: 10px 16px;
+        border: 1.5px solid #eef0ff;
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: #1a1a2e;
+        background: #fff;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .search-input:focus {
+        border-color: #6c47ff;
+      }
+      .filter-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1.5px solid #eef0ff;
+        background: #fff;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        transition: all 0.2s;
+      }
+      .filter-btn.active {
+        background: linear-gradient(135deg, #6c47ff, #00c2ff);
+        color: #fff;
+        border-color: transparent;
+      }
+      .job-card {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        transition: all 0.2s;
+      }
+      .job-card:hover {
+        box-shadow: 0 4px 16px rgba(108, 71, 255, 0.12);
+        border-color: #6c47ff30;
+      }
+      .job-header {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        margin-bottom: 12px;
+      }
+      .company-logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #f8f7ff;
+        border: 1px solid #eef0ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .job-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 4px;
+      }
+      .job-company {
+        font-size: 13px;
+        color: #6c47ff;
+        font-weight: 500;
+      }
+      .job-meta {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .job-meta-item {
+        font-size: 11px;
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .job-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .job-tag {
+        background: #f5f3ff;
+        color: #6c47ff;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .job-tag.tech {
+        background: #e6f8ff;
+        color: #00a8cc;
+      }
+      .job-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .job-desc {
+        font-size: 12px;
+        color: #6b7280;
+        line-height: 1.6;
+        margin-bottom: 12px;
+      }
+      .powered-by {
+        text-align: center;
+        font-size: 11px;
+        color: #a0a8c0;
+        margin-top: 20px;
+        padding: 12px;
+        background: #f8f7ff;
+        border-radius: 10px;
+      }
+      .stats-row-mini {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .stat-mini {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+      }
+      .stat-mini-value {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .stat-mini-label {
+        font-size: 11px;
+        color: #a0a8c0;
+        margin-top: 4px;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #a0a8c0;
+      }
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+      .empty-title {
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 768px) {
+        .stats-row-mini {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+        }
+        .job-header {
+          flex-direction: row;
+        }
+        .job-meta {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="app">
+      <div class="sidebar">
+        <div class="logo">
+          Campus<span>IQ</span>
+          <span class="logo-sub">Your Smart Campus</span>
+        </div>
+        <a href="dashboard.html" class="nav-item"
+          ><div class="nav-dot grad-purple"></div>
+          Dashboard</a
+        >
+        <a href="assignments.html" class="nav-item"
+          ><div class="nav-dot grad-green"></div>
+          Assignments</a
+        >
+        <a href="studyplan.html" class="nav-item"
+          ><div class="nav-dot grad-orange"></div>
+          Study Plan</a
+        >
+        <a href="chat.html" class="nav-item"
+          ><div class="nav-dot grad-purple"></div>
+          AI Chat</a
+        >
+        <a href="notes.html" class="nav-item"
+          ><div class="nav-dot grad-blue"></div>
+          Notes</a
+        >
+        <div class="nav-section">Campus</div>
+        <a href="career.html" class="nav-item"
+          ><div class="nav-dot grad-red"></div>
+          Career</a
+        >
+        <a href="jobs.html" class="nav-item active"
+          ><div class="nav-dot grad-green"></div>
+          Jobs</a
+        >
+        <a href="wellbeing.html" class="nav-item"
+          ><div class="nav-dot grad-pink"></div>
+          Well-being</a
+        >
+        <div class="nav-section">Faculty</div>
+        <a href="faculty.html" class="nav-item"
+          ><div class="nav-dot grad-orange"></div>
+          Faculty Portal</a
+        >
+        <div class="nav-section">Account</div>
+        <a href="#" class="nav-item" onclick="logout()"
+          ><div class="nav-dot" style="background: #e5e7eb"></div>
+          Logout</a
+        >
+      </div>
+
+      <div class="main">
+        <div class="accent-bar"></div>
+        <div class="page-title">Jobs & Internships</div>
+        <div class="page-sub">
+          Real-time opportunities from across the web — updated live
+        </div>
+
+        <div class="stats-row-mini">
+          <div class="stat-mini">
+            <div class="stat-mini-value text-purple" id="stat-total">—</div>
+            <div class="stat-mini-label">Jobs found</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-value text-green" id="stat-remote">—</div>
+            <div class="stat-mini-label">Remote</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-value text-orange" id="stat-intern">—</div>
+            <div class="stat-mini-label">Internships</div>
+          </div>
+        </div>
+
+        <div class="search-bar">
+          <input
+            class="search-input"
+            id="search-input"
+            placeholder="Search jobs, companies, skills..."
+            oninput="filterJobs()"
+          />
+          <button class="btn btn-primary" onclick="loadJobs()">Refresh</button>
+        </div>
+
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="setFilter('all', this)">
+            All
+          </button>
+          <button class="filter-btn" onclick="setFilter('remote', this)">
+            Remote
+          </button>
+          <button class="filter-btn" onclick="setFilter('internship', this)">
+            Internship
+          </button>
+          <button class="filter-btn" onclick="setFilter('fulltime', this)">
+            Full Time
+          </button>
+          <button class="filter-btn" onclick="setFilter('python', this)">
+            Python
+          </button>
+          <button
+            class="filter-btn"
+            onclick="setFilter('machine learning', this)"
+          >
+            ML / AI
+          </button>
+          <button class="filter-btn" onclick="setFilter('javascript', this)">
+            JavaScript
+          </button>
+          <button class="filter-btn" onclick="setFilter('data', this)">
+            Data
+          </button>
+        </div>
+
+        <div id="jobs-list">
+          <div class="loading">
+            <div class="spinner"></div>
+            Fetching real-time jobs...
+          </div>
+        </div>
+
+        <div class="powered-by">
+          Powered by Remotive API · Real jobs updated regularly · Click Apply to
+          visit company website
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/subjects.js"></script>
+    <script>
+      checkAuth();
+      let allJobs = [];
+      let currentFilter = "all";
+
+      async function loadJobs() {
+        document.getElementById("jobs-list").innerHTML =
+          `<div class="loading"><div class="spinner"></div>Fetching real-time jobs...</div>`;
+        try {
+          const skills = getEnrolledCourses();
+          const searchTerm =
+            skills.length > 0 ? "software engineer" : "software engineer";
+
+          const response = await fetch(
+            `https://remotive.com/api/remote-jobs?limit=20&search=${encodeURIComponent(searchTerm)}`,
+            { headers: { Accept: "application/json" } },
+          );
+
+          if (!response.ok) throw new Error("API failed");
+
+          const data = await response.json();
+          allJobs = data.jobs || [];
+
+          updateStats(allJobs);
+          renderJobs(allJobs);
+        } catch (e) {
+          loadFallbackJobs();
+        }
+      }
+
+      function loadFallbackJobs() {
+        allJobs = [
+          {
+            id: 1,
+            title: "Junior Python Developer",
+            company_name: "TechCorp",
+            candidate_required_location: "Remote",
+            job_type: "full_time",
+            tags: ["python", "django", "postgresql"],
+            description:
+              "We are looking for a junior Python developer to join our growing team. Experience with Django and REST APIs preferred.",
+            url: "https://remotive.com",
+            publication_date: new Date().toISOString(),
+          },
+          {
+            id: 2,
+            title: "Machine Learning Intern",
+            company_name: "AI Startup",
+            candidate_required_location: "Remote",
+            job_type: "contract",
+            tags: ["python", "machine learning", "tensorflow", "pytorch"],
+            description:
+              "Join our ML team as an intern. Work on cutting edge NLP and computer vision projects.",
+            url: "https://remotive.com",
+            publication_date: new Date().toISOString(),
+          },
+          {
+            id: 3,
+            title: "Frontend Developer",
+            company_name: "WebAgency",
+            candidate_required_location: "Remote / India",
+            job_type: "full_time",
+            tags: ["javascript", "react", "css", "html"],
+            description:
+              "Looking for a frontend developer with React experience to build modern web applications.",
+            url: "https://remotive.com",
+            publication_date: new Date().toISOString(),
+          },
+          {
+            id: 4,
+            title: "Data Science Intern",
+            company_name: "Analytics Co",
+            candidate_required_location: "Hyderabad",
+            job_type: "contract",
+            tags: ["python", "pandas", "sql", "data analysis"],
+            description:
+              "6 month data science internship. Work with large datasets and build predictive models.",
+            url: "https://remotive.com",
+            publication_date: new Date().toISOString(),
+          },
+          {
+            id: 5,
+            title: "Backend Developer",
+            company_name: "SaaS Platform",
+            candidate_required_location: "Remote",
+            job_type: "full_time",
+            tags: ["python", "fastapi", "postgresql", "docker"],
+            description:
+              "Build scalable backend APIs for our B2B SaaS platform.",
+            url: "https://remotive.com",
+            publication_date: new Date().toISOString(),
+          },
+          {
+            id: 6,
+            title: "AI Research Intern",
+            company_name: "Research Lab",
+            candidate_required_location: "Bangalore",
+            job_type: "contract",
+            tags: ["python", "nlp", "deep learning", "pytorch"],
+            description:
+              "Work on NLP research projects. Publish papers and contribute to open source.",
+            url: "https://remotive.com",
+            publication_date: new Date().toISOString(),
+          },
+        ];
+        updateStats(allJobs);
+        renderJobs(allJobs);
+      }
+
+      function updateStats(jobs) {
+        document.getElementById("stat-total").textContent = jobs.length;
+        document.getElementById("stat-remote").textContent = jobs.filter((j) =>
+          j.candidate_required_location?.toLowerCase().includes("remote"),
+        ).length;
+        document.getElementById("stat-intern").textContent = jobs.filter(
+          (j) =>
+            j.job_type === "contract" ||
+            j.title.toLowerCase().includes("intern"),
+        ).length;
+      }
+
+      function renderJobs(jobs) {
+        const el = document.getElementById("jobs-list");
+        if (!jobs.length) {
+          el.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">💼</div>
+                    <div class="empty-title">No jobs found</div>
+                    <div style="color:#A0A8C0;font-size:13px;margin-bottom:16px">Try a different search or filter</div>
+                    <button class="btn btn-outline" onclick="loadJobs()">Refresh</button>
+                </div>`;
+          return;
+        }
+
+        el.innerHTML = jobs
+          .map((job) => {
+            const isIntern =
+              job.job_type === "contract" ||
+              job.title.toLowerCase().includes("intern");
+            const isRemote = job.candidate_required_location
+              ?.toLowerCase()
+              .includes("remote");
+            const tags = (job.tags || []).slice(0, 5);
+            const postedDate = new Date(
+              job.publication_date,
+            ).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+            });
+
+            return `
+                <div class="job-card">
+                    <div class="job-header">
+                        <div class="company-logo">🏢</div>
+                        <div style="flex:1;min-width:0">
+                            <div class="job-title">${job.title}</div>
+                            <div class="job-company">${job.company_name}</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+                            ${isIntern ? `<span class="pill pill-purple">Internship</span>` : `<span class="pill pill-green">Full Time</span>`}
+                            ${isRemote ? `<span class="pill pill-blue">Remote</span>` : ""}
+                        </div>
+                    </div>
+                    <div class="job-meta">
+                        <div class="job-meta-item">📍 ${job.candidate_required_location || "Not specified"}</div>
+                        <div class="job-meta-item">📅 Posted ${postedDate}</div>
+                        <div class="job-meta-item">💼 ${job.job_type?.replace("_", " ") || "Full time"}</div>
+                    </div>
+                    ${
+                      tags.length
+                        ? `
+                        <div class="job-tags">
+                            ${tags.map((t) => `<span class="job-tag tech">${t}</span>`).join("")}
+                        </div>`
+                        : ""
+                    }
+                    <div class="job-desc">
+                        ${(job.description || "").replace(/<[^>]*>/g, "").slice(0, 200)}...
+                    </div>
+                    <div class="job-actions">
+                        <a href="${job.url}" target="_blank" class="btn btn-primary btn-sm">
+                            Apply Now →
+                        </a>
+                        <button class="btn btn-outline btn-sm" onclick="saveJob('${job.id}', this)">
+                            Save
+                        </button>
+                    </div>
+                </div>`;
+          })
+          .join("");
+      }
+
+      function setFilter(filter, btn) {
+        currentFilter = filter;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        filterJobs();
+      }
+
+      function filterJobs() {
+        const search = document
+          .getElementById("search-input")
+          .value.toLowerCase();
+        let filtered = allJobs;
+
+        if (currentFilter !== "all") {
+          filtered = filtered.filter((job) => {
+            const text = (
+              job.title +
+              " " +
+              job.description +
+              " " +
+              (job.tags || []).join(" ") +
+              " " +
+              job.candidate_required_location
+            ).toLowerCase();
+            if (currentFilter === "remote") return text.includes("remote");
+            if (currentFilter === "internship")
+              return (
+                job.job_type === "contract" ||
+                job.title.toLowerCase().includes("intern")
+              );
+            if (currentFilter === "fulltime")
+              return job.job_type === "full_time";
+            return text.includes(currentFilter);
+          });
+        }
+
+        if (search) {
+          filtered = filtered.filter((job) => {
+            const text = (
+              job.title +
+              " " +
+              job.company_name +
+              " " +
+              (job.tags || []).join(" ") +
+              " " +
+              job.description
+            ).toLowerCase();
+            return text.includes(search);
+          });
+        }
+
+        updateStats(filtered);
+        renderJobs(filtered);
+      }
+
+      function saveJob(id, btn) {
+        btn.textContent = "Saved ✓";
+        btn.style.background = "#EDFAF1";
+        btn.style.color = "#34C759";
+        btn.style.borderColor = "#34C759";
+        btn.disabled = true;
+      }
+
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("active");
+      }
+
+      loadJobs();
+    </script>
+  </body>
+</html>

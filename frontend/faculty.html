@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Faculty Portal</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 4px;
+      }
+      .page-sub {
+        font-size: 13px;
+        color: #a0a8c0;
+        margin-bottom: 24px;
+      }
+      .faculty-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .assignment-card {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .assignment-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 4px;
+      }
+      .assignment-meta {
+        font-size: 12px;
+        color: #a0a8c0;
+      }
+      .warning-banner {
+        background: #fff4e6;
+        border: 1px solid #ff950030;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: #ff9500;
+        font-weight: 500;
+      }
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 14px;
+      }
+      @media (max-width: 768px) {
+        .faculty-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="app">
+      <div class="sidebar">
+        <div class="logo">
+          Campus<span>IQ</span>
+          <span class="logo-sub">Your Smart Campus</span>
+        </div>
+        <a href="dashboard.html" class="nav-item"
+          ><div class="nav-dot grad-purple"></div>
+          Dashboard</a
+        >
+        <a href="assignments.html" class="nav-item"
+          ><div class="nav-dot grad-green"></div>
+          Assignments</a
+        >
+        <a href="studyplan.html" class="nav-item"
+          ><div class="nav-dot grad-orange"></div>
+          Study Plan</a
+        >
+        <a href="chat.html" class="nav-item"
+          ><div class="nav-dot grad-purple"></div>
+          AI Chat</a
+        >
+        <a href="notes.html" class="nav-item"
+          ><div class="nav-dot grad-blue"></div>
+          Notes</a
+        >
+        <div class="nav-section">Campus</div>
+        <a href="career.html" class="nav-item"
+          ><div class="nav-dot grad-red"></div>
+          Career</a
+        >
+        <a href="jobs.html" class="nav-item"
+          ><div class="nav-dot grad-green"></div>
+          Jobs</a
+        >
+        <a href="wellbeing.html" class="nav-item"
+          ><div class="nav-dot grad-pink"></div>
+          Well-being</a
+        >
+        <div class="nav-section">Faculty</div>
+        <a href="faculty.html" class="nav-item active"
+          ><div class="nav-dot grad-orange"></div>
+          Faculty Portal</a
+        >
+        <div class="nav-section">Account</div>
+        <a href="#" class="nav-item" onclick="logout()"
+          ><div class="nav-dot" style="background: #e5e7eb"></div>
+          Logout</a
+        >
+      </div>
+
+      <div class="main">
+        <div class="accent-bar"></div>
+        <div class="page-title">Faculty Portal</div>
+        <div class="page-sub">Create assignments and manage course content</div>
+
+        <div class="warning-banner">
+          ⚠️ Demo mode — In production this page is only accessible to faculty
+          accounts
+        </div>
+
+        <div class="faculty-grid">
+          <!-- Create Assignment -->
+          <div>
+            <div class="section-title">Create Assignment</div>
+            <div class="card">
+              <div class="form-group">
+                <label class="form-label">Course</label>
+                <select id="course-select" class="form-input">
+                  <option value="">Loading courses...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Assignment Title</label>
+                <input
+                  type="text"
+                  id="assign-title"
+                  class="form-input"
+                  placeholder="e.g. Unit 3 Assignment — Process Scheduling"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea
+                  id="assign-desc"
+                  class="form-input"
+                  rows="3"
+                  placeholder="Describe the assignment requirements..."
+                ></textarea>
+              </div>
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+              >
+                <div class="form-group">
+                  <label class="form-label">Due Date</label>
+                  <input
+                    type="datetime-local"
+                    id="assign-due"
+                    class="form-input"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Marks</label>
+                  <input
+                    type="number"
+                    id="assign-marks"
+                    class="form-input"
+                    placeholder="100"
+                    value="100"
+                  />
+                </div>
+              </div>
+              <div
+                id="create-error"
+                class="alert alert-error"
+                style="display: none"
+              ></div>
+              <div
+                id="create-success"
+                class="alert alert-success"
+                style="display: none"
+              ></div>
+              <button
+                class="btn btn-primary"
+                style="width: 100%"
+                onclick="createAssignment()"
+              >
+                Post Assignment to All Students
+              </button>
+            </div>
+          </div>
+
+          <!-- Existing Assignments -->
+          <div>
+            <div class="section-title">Posted Assignments</div>
+            <div id="assignments-list">
+              <div class="loading">
+                <div class="spinner"></div>
+                Loading...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+      checkAuth();
+
+      async function loadCourses() {
+        try {
+          const data = await API.getCourses();
+          const select = document.getElementById("course-select");
+          select.innerHTML = `<option value="">Select course...</option>`;
+          data.courses.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.id;
+            opt.textContent = `${c.name} (${c.code})`;
+            select.appendChild(opt);
+          });
+        } catch (e) {}
+      }
+
+      async function loadAssignments() {
+        try {
+          const data = await API.getCourses();
+          const courses = data.courses || [];
+
+          const supabaseUrl = CONFIG.API_URL;
+          const response = await fetch(
+            `${supabaseUrl}/academic/assignments/all-faculty`,
+          );
+          const assignData = await response.json();
+          const assignments = assignData.assignments || [];
+
+          const el = document.getElementById("assignments-list");
+          if (!assignments.length) {
+            el.innerHTML = `<div style="text-align:center;padding:40px;color:#A0A8C0;font-size:13px">No assignments posted yet</div>`;
+            return;
+          }
+          el.innerHTML = assignments
+            .map(
+              (a) => `
+                <div class="assignment-card">
+                    <div style="flex:1">
+                        <div class="assignment-title">${a.title}</div>
+                        <div class="assignment-meta">
+                            ${a.courses?.name || "Unknown"} ·
+                            Due ${new Date(a.due_date).toLocaleDateString("en-IN")} ·
+                            ${a.max_marks} marks
+                        </div>
+                    </div>
+                    <span class="pill pill-purple" style="flex-shrink:0">Active</span>
+                </div>`,
+            )
+            .join("");
+        } catch (e) {}
+      }
+
+      async function createAssignment() {
+        const course_id = document.getElementById("course-select").value;
+        const title = document.getElementById("assign-title").value.trim();
+        const description = document.getElementById("assign-desc").value.trim();
+        const due_date = document.getElementById("assign-due").value;
+        const max_marks =
+          parseInt(document.getElementById("assign-marks").value) || 100;
+        const errorEl = document.getElementById("create-error");
+        const successEl = document.getElementById("create-success");
+
+        if (!course_id || !title || !due_date) {
+          errorEl.textContent = "Please fill in course, title and due date";
+          errorEl.style.display = "block";
+          successEl.style.display = "none";
+          return;
+        }
+
+        try {
+          errorEl.style.display = "none";
+          const btn = document.querySelector(".btn-primary");
+          btn.textContent = "Posting...";
+          btn.disabled = true;
+
+          await API.request("POST", "/academic/assignments", {
+            course_id,
+            title,
+            description,
+            due_date: new Date(due_date).toISOString(),
+            max_marks,
+          });
+
+          successEl.textContent = `Assignment "${title}" posted successfully to all enrolled students!`;
+          successEl.style.display = "block";
+
+          document.getElementById("assign-title").value = "";
+          document.getElementById("assign-desc").value = "";
+          document.getElementById("assign-due").value = "";
+          document.getElementById("assign-marks").value = "100";
+
+          btn.textContent = "Post Assignment to All Students";
+          btn.disabled = false;
+
+          loadAssignments();
+        } catch (e) {
+          errorEl.textContent = e.message || "Failed to create assignment";
+          errorEl.style.display = "block";
+          const btn = document.querySelector(".btn-primary");
+          btn.textContent = "Post Assignment to All Students";
+          btn.disabled = false;
+        }
+      }
+
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("active");
+      }
+
+      loadCourses();
+      loadAssignments();
+    </script>
+  </body>
+</html>

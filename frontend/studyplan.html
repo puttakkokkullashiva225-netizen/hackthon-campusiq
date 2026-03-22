@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Study Plan</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+      }
+      .page-sub {
+        font-size: 13px;
+        color: #a0a8c0;
+        margin-top: 4px;
+      }
+      .day-card {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+      .day-label {
+        font-family: "Syne", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eef0ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .day-date {
+        font-size: 11px;
+        color: #a0a8c0;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 400;
+      }
+      .task-block {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border: 1px solid transparent;
+      }
+      .task-block:last-child {
+        margin-bottom: 0;
+      }
+      .task-high {
+        background: #fff4e6;
+        border-color: #ff950020;
+      }
+      .task-medium {
+        background: #edfaf1;
+        border-color: #34c75920;
+      }
+      .task-low {
+        background: #f8f7ff;
+        border-color: #6c47ff10;
+      }
+      .task-time {
+        font-size: 11px;
+        color: #a0a8c0;
+        font-weight: 500;
+        width: 150px;
+        flex-shrink: 0;
+      }
+      .task-name {
+        flex: 1;
+        font-size: 13px;
+        font-weight: 500;
+        color: #1a1a2e;
+      }
+      .task-subject {
+        font-size: 11px;
+        color: #a0a8c0;
+        margin-top: 2px;
+      }
+      .task-dur {
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .priority-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .p-high {
+        background: #ff9500;
+      }
+      .p-medium {
+        background: #34c759;
+      }
+      .p-low {
+        background: #6c47ff;
+      }
+      .stats-mini {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .stat-mini {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+      .stat-mini-value {
+        font-family: "Syne", sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .stat-mini-label {
+        font-size: 11px;
+        color: #a0a8c0;
+        margin-top: 4px;
+      }
+      .enrolled-info {
+        background: linear-gradient(135deg, #6c47ff10, #00c2ff05);
+        border: 1px solid #6c47ff20;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #a0a8c0;
+      }
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+      .empty-title {
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 768px) {
+        .page-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+        }
+        .stats-mini {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+        }
+        .task-time {
+          width: 100px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="app">
+      <div class="sidebar">
+        <div class="logo">
+          Campus<span>IQ</span>
+          <span class="logo-sub">Your Smart Campus</span>
+        </div>
+        <a href="dashboard.html" class="nav-item"
+          ><div class="nav-dot grad-purple"></div>
+          Dashboard</a
+        >
+        <a href="assignments.html" class="nav-item"
+          ><div class="nav-dot grad-green"></div>
+          Assignments</a
+        >
+        <a href="studyplan.html" class="nav-item active"
+          ><div class="nav-dot grad-orange"></div>
+          Study Plan</a
+        >
+        <a href="chat.html" class="nav-item"
+          ><div class="nav-dot grad-purple"></div>
+          AI Chat</a
+        >
+        <a href="notes.html" class="nav-item"
+          ><div class="nav-dot grad-blue"></div>
+          Notes</a
+        >
+        <div class="nav-section">Campus</div>
+        <a href="career.html" class="nav-item"
+          ><div class="nav-dot grad-red"></div>
+          Career</a
+        >
+        <a href="jobs.html" class="nav-item"
+          ><div class="nav-dot grad-green"></div>
+          Jobs</a
+        >
+        <a href="wellbeing.html" class="nav-item"
+          ><div class="nav-dot grad-pink"></div>
+          Well-being</a
+        >
+        <div class="nav-section">Faculty</div>
+        <a href="faculty.html" class="nav-item"
+          ><div class="nav-dot grad-orange"></div>
+          Faculty Portal</a
+        >
+        <div class="nav-section">Account</div>
+        <a href="#" class="nav-item" onclick="logout()"
+          ><div class="nav-dot" style="background: #e5e7eb"></div>
+          Logout</a
+        >
+      </div>
+
+      <div class="main">
+        <div class="accent-bar"></div>
+        <div class="page-header">
+          <div>
+            <div class="page-title">Study Plan</div>
+            <div class="page-sub">
+              AI generated weekly schedule based on your subjects and deadlines
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="generatePlan()">
+            Regenerate with AI
+          </button>
+        </div>
+
+        <div class="enrolled-info" id="enrolled-info" style="display: none">
+          <span style="font-size: 20px">📘</span>
+          <div>
+            <div
+              style="
+                font-size: 12px;
+                font-weight: 600;
+                color: #6c47ff;
+                margin-bottom: 4px;
+              "
+            >
+              Based on your enrolled subjects
+            </div>
+            <div
+              style="font-size: 12px; color: #374151"
+              id="enrolled-subjects-text"
+            ></div>
+          </div>
+        </div>
+
+        <div class="stats-mini">
+          <div class="stat-mini">
+            <div class="stat-mini-value text-orange" id="stat-days">—</div>
+            <div class="stat-mini-label">Days planned</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-value text-purple" id="stat-tasks">—</div>
+            <div class="stat-mini-label">Total tasks</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-value text-green" id="stat-hours">—</div>
+            <div class="stat-mini-label">Study hours</div>
+          </div>
+        </div>
+
+        <div id="plan-container">
+          <div class="loading">
+            <div class="spinner"></div>
+            Loading your study plan...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/subjects.js"></script>
+    <script>
+      const user_id = checkAuth();
+      const enrolledCourses = getEnrolledCourses();
+
+      if (enrolledCourses.length > 0) {
+        document.getElementById("enrolled-info").style.display = "flex";
+        document.getElementById("enrolled-subjects-text").textContent =
+          enrolledCourses.join(" · ");
+      }
+
+      async function loadPlan() {
+        try {
+          const data = await API.getStudyPlan(user_id);
+          if (!data.plan || !data.plan.plan_json) {
+            showEmpty();
+            return;
+          }
+          renderPlan(data.plan.plan_json);
+        } catch (e) {
+          showEmpty();
+        }
+      }
+
+      async function generatePlan() {
+        const btn = document.querySelector(".btn-primary");
+        btn.textContent = "Generating...";
+        btn.disabled = true;
+        document.getElementById("plan-container").innerHTML =
+          `<div class="loading"><div class="spinner"></div>AI is creating your personalised study plan...</div>`;
+        try {
+          const data = await API.generateStudyPlan(user_id);
+          renderPlan(data.plan);
+        } catch (e) {
+          showEmpty();
+        }
+        btn.textContent = "Regenerate with AI";
+        btn.disabled = false;
+      }
+
+      function renderPlan(plan) {
+        const days = plan.days || [];
+        if (!days.length) {
+          showEmpty();
+          return;
+        }
+
+        let totalTasks = 0;
+        let totalMins = 0;
+        days.forEach((d) => {
+          totalTasks += (d.tasks || []).length;
+          totalMins += (d.tasks || []).reduce(
+            (sum, t) => sum + (t.duration_mins || 0),
+            0,
+          );
+        });
+
+        document.getElementById("stat-days").textContent = days.length;
+        document.getElementById("stat-tasks").textContent = totalTasks;
+        document.getElementById("stat-hours").textContent =
+          Math.round(totalMins / 60) + "h";
+
+        document.getElementById("plan-container").innerHTML = days
+          .map(
+            (day) => `
+            <div class="day-card">
+                <div class="day-label">
+                    ${day.day}
+                    <span class="day-date">${formatDate(day.date)}</span>
+                </div>
+                ${(day.tasks || [])
+                  .map((task) => {
+                    const p = task.priority || "low";
+                    const cls =
+                      p === "high"
+                        ? "task-high"
+                        : p === "medium"
+                          ? "task-medium"
+                          : "task-low";
+                    const dotCls =
+                      p === "high"
+                        ? "p-high"
+                        : p === "medium"
+                          ? "p-medium"
+                          : "p-low";
+                    const durColor =
+                      p === "high"
+                        ? "#FF9500"
+                        : p === "medium"
+                          ? "#34C759"
+                          : "#6C47FF";
+                    const pillCls =
+                      p === "high"
+                        ? "pill-orange"
+                        : p === "medium"
+                          ? "pill-green"
+                          : "pill-purple";
+                    return `
+                        <div class="task-block ${cls}">
+                            <div class="priority-dot ${dotCls}"></div>
+                            <div class="task-time">${task.time || ""}</div>
+                            <div style="flex:1">
+                                <div class="task-name">${task.topic || task.subject}</div>
+                                <div class="task-subject">${task.subject}</div>
+                            </div>
+                            <div class="task-dur" style="color:${durColor}">${task.duration_mins}m</div>
+                            <span class="pill ${pillCls}" style="font-size:10px">${p}</span>
+                        </div>`;
+                  })
+                  .join("")}
+            </div>`,
+          )
+          .join("");
+      }
+
+      function formatDate(dateStr) {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function showEmpty() {
+        document.getElementById("plan-container").innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <div class="empty-title">No study plan yet</div>
+                <div style="color:#A0A8C0;margin-bottom:20px;font-size:13px">
+                    ${
+                      enrolledCourses.length === 0
+                        ? "Complete onboarding first to select your subjects"
+                        : "Click Regenerate with AI to create your personalised weekly plan"
+                    }
+                </div>
+                ${
+                  enrolledCourses.length === 0
+                    ? `<button class="btn btn-primary" onclick="window.location.href='onboarding.html'">Complete Setup</button>`
+                    : `<button class="btn btn-primary" onclick="generatePlan()">Generate Study Plan</button>`
+                }
+            </div>`;
+      }
+
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("active");
+      }
+
+      loadPlan();
+    </script>
+  </body>
+</html>

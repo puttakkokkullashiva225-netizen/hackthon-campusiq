@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Career</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+      }
+      .page-sub {
+        font-size: 13px;
+        color: #a0a8c0;
+        margin-top: 4px;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        background: #f8f7ff;
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 24px;
+        width: fit-content;
+      }
+      .tab {
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: #a0a8c0;
+        transition: all 0.2s;
+        border: none;
+        background: transparent;
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      .tab.active {
+        background: #fff;
+        color: #6c47ff;
+        box-shadow: 0 2px 8px rgba(108, 71, 255, 0.1);
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .internship-card {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        transition: all 0.2s;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .internship-card:hover {
+        box-shadow: 0 4px 16px rgba(108, 71, 255, 0.12);
+        border-color: #6c47ff30;
+      }
+      .company-logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+        background: #f8f7ff;
+        border: 1px solid #eef0ff;
+      }
+      .internship-info {
+        flex: 1;
+      }
+      .internship-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 4px;
+      }
+      .internship-company {
+        font-size: 13px;
+        color: #6c47ff;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+      .internship-meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .meta-item {
+        font-size: 11px;
+        color: #a0a8c0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .skills-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .skill-tag {
+        background: #f5f3ff;
+        color: #6c47ff;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .match-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .match-circle {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Syne", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .match-label {
+        font-size: 10px;
+        color: #a0a8c0;
+        font-weight: 500;
+      }
+      .application-card {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+      .resume-section {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+      .resume-field {
+        margin-bottom: 16px;
+      }
+      .resume-field-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #a0a8c0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+      .resume-field-value {
+        font-size: 13px;
+        color: #374151;
+        line-height: 1.6;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #a0a8c0;
+      }
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+      .empty-title {
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+    <div class="app">
+      <div class="sidebar">
+        <div class="logo">
+          Campus<span>IQ</span>
+          <span class="logo-sub">Your Smart Campus</span>
+        </div>
+        <a href="dashboard.html" class="nav-item">
+          <div class="nav-dot grad-purple"></div>
+          Dashboard
+        </a>
+        <a href="studyplan.html" class="nav-item">
+          <div class="nav-dot grad-orange"></div>
+          Study Plan
+        </a>
+        <a href="chat.html" class="nav-item">
+          <div class="nav-dot grad-purple"></div>
+          AI Chat
+        </a>
+        <a href="notes.html" class="nav-item">
+          <div class="nav-dot grad-blue"></div>
+          Notes
+        </a>
+        <div class="nav-section">Campus</div>
+        <a href="career.html" class="nav-item active">
+          <div class="nav-dot grad-red"></div>
+          Career
+        </a>
+        <a href="wellbeing.html" class="nav-item">
+          <div class="nav-dot grad-pink"></div>
+          Well-being
+        </a>
+        <div class="nav-section">Account</div>
+        <a href="#" class="nav-item" onclick="logout()">
+          <div class="nav-dot" style="background: #e5e7eb"></div>
+          Logout
+        </a>
+      </div>
+
+      <div class="main">
+        <div class="accent-bar"></div>
+        <div class="page-header">
+          <div>
+            <div class="page-title">Career</div>
+            <div class="page-sub">
+              AI matched internships and resume builder
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('internships')">
+            Internships
+          </button>
+          <button class="tab" onclick="switchTab('applications')">
+            My Applications
+          </button>
+          <button class="tab" onclick="switchTab('resume')">
+            Resume Builder
+          </button>
+        </div>
+
+        <!-- INTERNSHIPS -->
+        <div class="tab-content active" id="tab-internships">
+          <div id="internships-list">
+            <div class="loading">
+              <div class="spinner"></div>
+              Finding matched internships...
+            </div>
+          </div>
+        </div>
+
+        <!-- APPLICATIONS -->
+        <div class="tab-content" id="tab-applications">
+          <div id="applications-list">
+            <div class="loading">
+              <div class="spinner"></div>
+              Loading applications...
+            </div>
+          </div>
+        </div>
+
+        <!-- RESUME -->
+        <div class="tab-content" id="tab-resume">
+          <div class="resume-section">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+              "
+            >
+              <div>
+                <div
+                  style="
+                    font-family: &quot;Syne&quot;, sans-serif;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #1a1a2e;
+                  "
+                >
+                  AI Resume Builder
+                </div>
+                <div style="font-size: 12px; color: #a0a8c0; margin-top: 4px">
+                  Generated from your profile using Groq AI
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="generateResume()">
+                Generate Resume
+              </button>
+            </div>
+            <div id="resume-content">
+              <div class="empty-state" style="padding: 40px 20px">
+                <div class="empty-icon">📄</div>
+                <div class="empty-title">No resume yet</div>
+                <div
+                  style="color: #a0a8c0; font-size: 13px; margin-bottom: 20px"
+                >
+                  Click Generate Resume to create your AI powered resume
+                </div>
+                <button class="btn btn-primary" onclick="generateResume()">
+                  Generate Resume
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+      const user_id = checkAuth();
+
+      function switchTab(tab) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((t) => t.classList.remove("active"));
+        event.target.classList.add("active");
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        if (tab === "applications") loadApplications();
+        if (tab === "resume") loadResume();
+      }
+
+      function getMatchColor(score) {
+        if (score >= 80) return "linear-gradient(135deg,#34C759,#30B050)";
+        if (score >= 50) return "linear-gradient(135deg,#FF9500,#FFB340)";
+        return "linear-gradient(135deg,#A0A8C0,#8892A4)";
+      }
+
+      function getCompanyEmoji(company) {
+        const map = {
+          Google: "🔵",
+          Microsoft: "🟦",
+          Amazon: "🟠",
+          Flipkart: "🛒",
+          IBM: "💙",
+        };
+        return map[company] || "🏢";
+      }
+
+      async function loadInternships() {
+        try {
+          const data = await API.getInternships(user_id);
+          const internships = data.internships || [];
+          const el = document.getElementById("internships-list");
+
+          if (!internships.length) {
+            el.innerHTML = `<div class="empty-state"><div class="empty-icon">💼</div><div class="empty-title">No internships found</div></div>`;
+            return;
+          }
+
+          el.innerHTML = internships
+            .map(
+              (i) => `
+                    <div class="internship-card">
+                        <div class="company-logo">${getCompanyEmoji(i.company)}</div>
+                        <div class="internship-info">
+                            <div class="internship-title">${i.title}</div>
+                            <div class="internship-company">${i.company}</div>
+                            <div class="internship-meta">
+                                <div class="meta-item">📍 ${i.location}</div>
+                                <div class="meta-item">💰 ${i.stipend}</div>
+                                <div class="meta-item">⏱ ${i.duration}</div>
+                            </div>
+                            <div class="skills-row">
+                                ${(i.skills_required || []).map((s) => `<span class="skill-tag">${s}</span>`).join("")}
+                            </div>
+                            ${i.match_reason ? `<div style="font-size:11px;color:#A0A8C0;margin-bottom:10px">${i.match_reason}</div>` : ""}
+                            <button class="btn btn-primary btn-sm" onclick="applyInternship('${i.id}', this)">
+                                Apply Now
+                            </button>
+                        </div>
+                        <div class="match-badge">
+                            <div class="match-circle" style="background:${getMatchColor(i.match_score)}">
+                                ${i.match_score}%
+                            </div>
+                            <div class="match-label">Match</div>
+                        </div>
+                    </div>`,
+            )
+            .join("");
+        } catch (e) {
+          document.getElementById("internships-list").innerHTML =
+            `<div class="empty-state"><div class="empty-icon">💼</div><div class="empty-title">Failed to load</div></div>`;
+        }
+      }
+
+      async function applyInternship(internship_id, btn) {
+        try {
+          btn.textContent = "Applying...";
+          btn.disabled = true;
+          await API.applyInternship(user_id, internship_id);
+          btn.textContent = "Applied!";
+          btn.style.background = "linear-gradient(135deg,#34C759,#30B050)";
+        } catch (e) {
+          btn.textContent =
+            e.message === "Already applied" ? "Already applied" : "Failed";
+          btn.disabled = false;
+        }
+      }
+
+      async function loadApplications() {
+        try {
+          const data = await API.getApplications(user_id);
+          const apps = data.applications || [];
+          const el = document.getElementById("applications-list");
+
+          if (!apps.length) {
+            el.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <div class="empty-title">No applications yet</div>
+                            <div style="color:#A0A8C0;font-size:13px">Apply to internships to track them here</div>
+                        </div>`;
+            return;
+          }
+
+          const statusColor = {
+            applied: "pill-blue",
+            shortlisted: "pill-green",
+            rejected: "pill-red",
+            accepted: "pill-green",
+          };
+
+          el.innerHTML = apps
+            .map(
+              (a) => `
+                    <div class="application-card">
+                        <div>
+                            <div style="font-size:14px;font-weight:600;color:#1A1A2E">${a.internships?.title || "Unknown"}</div>
+                            <div style="font-size:12px;color:#6C47FF;margin-top:2px">${a.internships?.company || ""}</div>
+                            <div style="font-size:11px;color:#A0A8C0;margin-top:4px">
+                                Applied ${new Date(a.applied_at).toLocaleDateString()}
+                                ${a.internships?.location ? "· " + a.internships.location : ""}
+                            </div>
+                        </div>
+                        <span class="pill ${statusColor[a.status] || "pill-purple"}">${a.status}</span>
+                    </div>`,
+            )
+            .join("");
+        } catch (e) {}
+      }
+
+      async function loadResume() {
+        try {
+          const data = await API.getResume(user_id);
+          if (data.resume && data.resume.content) {
+            renderResume(data.resume.content);
+          }
+        } catch (e) {}
+      }
+
+      async function generateResume() {
+        const btn = event.target;
+        btn.textContent = "Generating...";
+        btn.disabled = true;
+        try {
+          const data = await API.generateResume(user_id);
+          renderResume(data.resume);
+        } catch (e) {
+          alert("Failed to generate resume");
+        }
+        btn.textContent = "Generate Resume";
+        btn.disabled = false;
+      }
+
+      function renderResume(content) {
+        const el = document.getElementById("resume-content");
+        el.innerHTML = `
+                <div class="resume-field">
+                    <div class="resume-field-label">Career Objective</div>
+                    <div class="resume-field-value">${content.objective || "—"}</div>
+                </div>
+                <div class="resume-field">
+                    <div class="resume-field-label">Education</div>
+                    <div class="resume-field-value">
+                        ${content.education?.degree || ""} in ${content.education?.branch || ""}
+                        · Year ${content.education?.year || ""} · GPA ${content.education?.gpa || ""}
+                    </div>
+                </div>
+                <div class="resume-field">
+                    <div class="resume-field-label">Skills</div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        ${(content.skills || []).map((s) => `<span class="skill-tag">${s}</span>`).join("")}
+                    </div>
+                </div>
+                <div class="resume-field">
+                    <div class="resume-field-label">Projects</div>
+                    ${(content.projects || [])
+                      .map(
+                        (p) => `
+                        <div style="margin-bottom:10px">
+                            <div style="font-size:13px;font-weight:600;color:#1A1A2E">${p.name}</div>
+                            <div style="font-size:12px;color:#6B7280;margin-top:2px">${p.description}</div>
+                            <div style="font-size:11px;color:#6C47FF;margin-top:2px">${p.tech}</div>
+                        </div>`,
+                      )
+                      .join("")}
+                </div>
+                <div class="resume-field">
+                    <div class="resume-field-label">Achievements</div>
+                    ${(content.achievements || [])
+                      .map(
+                        (a) => `
+                        <div style="font-size:13px;color:#374151;margin-bottom:4px">· ${a}</div>`,
+                      )
+                      .join("")}
+                </div>`;
+      }
+
+      loadInternships();
+    </script>
+    <script>
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("active");
+      }
+    </script>
+  </body>
+</html>

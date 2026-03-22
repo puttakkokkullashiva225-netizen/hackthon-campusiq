@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusIQ — Notifications</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 4px;
+      }
+      .page-sub {
+        font-size: 13px;
+        color: #a0a8c0;
+        margin-bottom: 24px;
+      }
+      .notif-card {
+        background: #fff;
+        border: 1px solid #eef0ff;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .notif-card:hover {
+        box-shadow: 0 4px 16px rgba(108, 71, 255, 0.12);
+        border-color: #6c47ff30;
+      }
+      .notif-card.unread {
+        border-left: 3px solid #6c47ff;
+        background: #f8f7ff;
+      }
+      .notif-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .notif-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 4px;
+      }
+      .notif-message {
+        font-size: 12px;
+        color: #6b7280;
+        line-height: 1.5;
+      }
+      .notif-time {
+        font-size: 11px;
+        color: #a0a8c0;
+        margin-top: 6px;
+      }
+      .notif-info {
+        flex: 1;
+      }
+      .filter-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1.5px solid #eef0ff;
+        background: #fff;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        transition: all 0.2s;
+      }
+      .filter-btn.active {
+        background: linear-gradient(135deg, #6c47ff, #00c2ff);
+        color: #fff;
+        border-color: transparent;
+      }
+      .mark-all-btn {
+        background: transparent;
+        border: 1.5px solid #6c47ff;
+        color: #6c47ff;
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #a0a8c0;
+      }
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+      .empty-title {
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+      }
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+    <div class="app">
+      <div class="sidebar">
+        <div class="logo">
+          Campus<span>IQ</span>
+          <span class="logo-sub">Your Smart Campus</span>
+        </div>
+        <a href="dashboard.html" class="nav-item">
+          <div class="nav-dot grad-purple"></div>
+          Dashboard
+        </a>
+        <a href="studyplan.html" class="nav-item">
+          <div class="nav-dot grad-orange"></div>
+          Study Plan
+        </a>
+        <a href="chat.html" class="nav-item">
+          <div class="nav-dot grad-purple"></div>
+          AI Chat
+        </a>
+        <a href="notes.html" class="nav-item">
+          <div class="nav-dot grad-blue"></div>
+          Notes
+        </a>
+        <div class="nav-section">Campus</div>
+        <a href="career.html" class="nav-item">
+          <div class="nav-dot grad-red"></div>
+          Career
+        </a>
+        <a href="wellbeing.html" class="nav-item">
+          <div class="nav-dot grad-pink"></div>
+          Well-being
+        </a>
+        <div class="nav-section">Account</div>
+        <a href="#" class="nav-item" onclick="logout()">
+          <div class="nav-dot" style="background: #e5e7eb"></div>
+          Logout
+        </a>
+      </div>
+
+      <div class="main">
+        <div class="accent-bar"></div>
+        <div class="header-row">
+          <div>
+            <div class="page-title">Notifications</div>
+            <div class="page-sub">All your alerts and agent activity</div>
+          </div>
+          <button class="mark-all-btn" onclick="markAllRead()">
+            Mark all read
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="filterNotifs('all', this)">
+            All
+          </button>
+          <button class="filter-btn" onclick="filterNotifs('assignment', this)">
+            Assignments
+          </button>
+          <button class="filter-btn" onclick="filterNotifs('fee', this)">
+            Fees
+          </button>
+          <button class="filter-btn" onclick="filterNotifs('agent', this)">
+            Agents
+          </button>
+          <button class="filter-btn" onclick="filterNotifs('internship', this)">
+            Career
+          </button>
+          <button class="filter-btn" onclick="filterNotifs('reminder', this)">
+            Well-being
+          </button>
+        </div>
+
+        <div id="notifs-list">
+          <div class="loading">
+            <div class="spinner"></div>
+            Loading notifications...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+      const user_id = checkAuth();
+      let allNotifs = [];
+      let currentFilter = "all";
+
+      const typeConfig = {
+        assignment: { emoji: "📚", bg: "#F5F3FF" },
+        fee: { emoji: "💰", bg: "#FFF4E6" },
+        agent: { emoji: "🤖", bg: "#E6F8FF" },
+        reminder: { emoji: "🔔", bg: "#FFF0F7" },
+        grade: { emoji: "🎓", bg: "#EDFAF1" },
+        internship: { emoji: "💼", bg: "#F5F3FF" },
+      };
+
+      async function loadNotifications() {
+        try {
+          const data = await API.getNotifications(user_id);
+          allNotifs = data.notifications || [];
+          renderNotifs(allNotifs);
+        } catch (e) {
+          document.getElementById("notifs-list").innerHTML =
+            `<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-title">Failed to load</div></div>`;
+        }
+      }
+
+      function renderNotifs(notifs) {
+        const el = document.getElementById("notifs-list");
+        if (!notifs.length) {
+          el.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔔</div>
+                        <div class="empty-title">All caught up!</div>
+                        <div style="color:#A0A8C0;font-size:13px">No notifications to show</div>
+                    </div>`;
+          return;
+        }
+
+        el.innerHTML = notifs
+          .map((n) => {
+            const config = typeConfig[n.type] || { emoji: "🔔", bg: "#F8F7FF" };
+            const time = new Date(n.created_at).toLocaleString("en-IN", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            return `
+                    <div class="notif-card ${!n.read ? "unread" : ""}"
+                         onclick="markRead('${n.id}', this)">
+                        <div class="notif-icon" style="background:${config.bg}">${config.emoji}</div>
+                        <div class="notif-info">
+                            <div class="notif-title">${n.title}</div>
+                            <div class="notif-message">${n.message}</div>
+                            <div class="notif-time">${time} · ${n.type}</div>
+                        </div>
+                        ${!n.read ? `<div style="width:8px;height:8px;border-radius:50%;background:#6C47FF;flex-shrink:0;margin-top:4px"></div>` : ""}
+                    </div>`;
+          })
+          .join("");
+      }
+
+      function filterNotifs(type, btn) {
+        currentFilter = type;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (type === "all") {
+          renderNotifs(allNotifs);
+        } else {
+          renderNotifs(allNotifs.filter((n) => n.type === type));
+        }
+      }
+
+      async function markRead(id, card) {
+        try {
+          await API.markNotificationRead(id);
+          card.classList.remove("unread");
+          const dot = card.querySelector("div[style*='border-radius:50%']");
+          if (dot) dot.remove();
+        } catch (e) {}
+      }
+
+      async function markAllRead() {
+        try {
+          const unread = allNotifs.filter((n) => !n.read);
+          await Promise.all(unread.map((n) => API.markNotificationRead(n.id)));
+          allNotifs = allNotifs.map((n) => ({ ...n, read: true }));
+          renderNotifs(
+            currentFilter === "all"
+              ? allNotifs
+              : allNotifs.filter((n) => n.type === currentFilter),
+          );
+        } catch (e) {}
+      }
+
+      loadNotifications();
+    </script>
+    <script>
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("active");
+      }
+    </script>
+  </body>
+</html>

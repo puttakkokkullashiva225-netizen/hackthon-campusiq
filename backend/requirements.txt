@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+supabase
+python-dotenv
+groq
+apscheduler
+python-multipart
+httpx
+pydantic
+python-jose
+passlib
+bcrypt
